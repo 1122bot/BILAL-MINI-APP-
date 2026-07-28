@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BILAL KING • Mini App Manager</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+  body {
+    background: radial-gradient(circle at top, #1e1b4b, #0f0c29 60%, #000000);
+    color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    padding: 28px 22px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    animation: fadeIn 0.5s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .logo {
+    font-size: 34px;
+    margin-bottom: 6px;
+  }
+
+  h2 {
+    font-size: 22px;
+    margin-bottom: 4px;
+    background: linear-gradient(45deg, #00f2fe, #f72585, #7928ca);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine 4s linear infinite;
+  }
+
+  @keyframes shine {
+    to { background-position: 200% center; }
+  }
+
+  p.subtitle {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 20px;
+  }
+
+  .stats {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  .stat-box {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 12px 8px;
+  }
+
+  .stat-box .num {
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .stat-box .label {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .btn {
+    border: none;
+    outline: none;
+    padding: 15px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn:active { transform: scale(0.95); }
+
+  .btn-token   { background: linear-gradient(45deg, #ff007f, #7928ca); box-shadow: 0 6px 18px rgba(255, 0, 127, 0.35); }
+  .btn-premium { background: linear-gradient(45deg, #f7971e, #ffd200); color: #1a1a1a; box-shadow: 0 6px 18px rgba(255, 210, 0, 0.35); }
+  .btn-file    { background: linear-gradient(45deg, #00c6ff, #0072ff); box-shadow: 0 6px 18px rgba(0, 198, 255, 0.35); }
+  .btn-refresh { background: linear-gradient(45deg, #11998e, #38ef7d); box-shadow: 0 6px 18px rgba(56, 239, 125, 0.35); }
+  .btn-danger  { background: linear-gradient(45deg, #ff416c, #ff4b2b); box-shadow: 0 6px 18px rgba(255, 65, 108, 0.35); }
+
+  .footer {
+    margin-top: 18px;
+    font-size: 11px;
+    color: #64748b;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(20, 20, 30, 0.95);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    max-width: 90%;
+    text-align: center;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="logo">👑</div>
+    <h2>BILAL KING</h2>
+    <p class="subtitle">Mini App Manager • GitHub Database</p>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="num" id="tokenCount">–</div>
+        <div class="label">🔑 Tokens</div>
+      </div>
+      <div class="stat-box">
+        <div class="num" id="premiumCount">–</div>
+        <div class="label">⭐ Premium</div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-token" onclick="addTokenPrompt()">🔑 Add Token</button>
+      <button class="btn btn-premium" onclick="addPremiumPrompt()">⭐ Add Premium Token</button>
+      <button class="btn btn-file" onclick="uploadFileNotice()">📁 Upload File</button>
+      <button class="btn btn-refresh" onclick="loadStatus()">🔄 Refresh Status</button>
+      <button class="btn btn-danger" onclick="closeApp()">✖ Close App</button>
+    </div>
+
+    <div class="footer">Powered by BILAL KING BOT</div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    // Telegram theme ke sath match karne ki koshish
+    if (tg.themeParams && tg.themeParams.bg_color) {
+      document.body.style.background = tg.themeParams.bg_color;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    async function loadStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        document.getElementById('tokenCount').textContent = data.tokens ?? 0;
+        document.getElementById('premiumCount').textContent = data.premium ?? 0;
+        showToast('✅ Status update ho gaya');
+      } catch (e) {
+        showToast('❌ Status load nahi ho saka');
+      }
+    }
+
+    function addTokenPrompt() {
+      tg.sendData(JSON.stringify({ action: 'add_token_click' }));
+      showToast('👉 Bot chat mein /addtokan TOKEN likhein');
+    }
+
+    function addPremiumPrompt() {
+      tg.sendData(JSON.stringify({ action: 'add_premium_click' }));
+      showToast('👉 Bot chat mein /addpremium TOKEN likhein');
+    }
+
+    function uploadFileNotice() {
+      tg.sendData(JSON.stringify({ action: 'add_file_click' }));
+      showToast('👉 Bot chat mein file bhej dein');
+    }
+
+    function closeApp() {
+      tg.close();
+    }
+
+    loadStatus();
+  </script>
+</body>
+</html>
+
